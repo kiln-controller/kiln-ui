@@ -12,16 +12,20 @@
   let { data }: Props = $props();
 
   let targ: HTMLElement = $state();
-  let plot: uPlot = $state();
+  let plot: uPlot | undefined;  // not a state, the graph is drawn by uPlot itself
 
   const temperature = (_: uPlot, value: number | null) => value == null ? "--" : Math.round(value);
 
 	run(() => {
-		if (targ) {
+    // only the graph with the kiln in it gets updates, the other one is for editing a schedule
+    if (plot?.series.length === 3 && data?.length === 3) {
+      plot.setData(data);  // keeps the point under the mouse
+    } else if (targ) {
       targ.innerHTML = "";  // force the graph to be redrawn and not append and keep the old one
       plot = new uPlot({
         width: targ.offsetWidth,
         height: 400,
+        cursor: {drag: {x: false, y: false}},  // no zoom
         series: [
             {label: "Hours", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}"},
             {label: "Schedule °C", stroke: window.getComputedStyle(targ).getPropertyValue("--bs-primary"), value: temperature},
