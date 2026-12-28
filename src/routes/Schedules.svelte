@@ -1,7 +1,8 @@
 <script lang="ts">
   import { stored_schedules } from "../lib/stores";
+  import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
-  import { Input, Table, Button, Icon, Modal, Row, Col, Tooltip } from '@sveltestrap/sveltestrap';
+  import { Alert, Input, Table, Button, Icon, Modal, Row, Col, Tooltip } from '@sveltestrap/sveltestrap';
 
   let selected_schedule: string = $state("");
 
@@ -69,23 +70,17 @@
 
   // upload selected schedule to the Kiln
   let upload_modal_open = $state(false);
-  const toggleUploadModalOpen = () => (upload_modal_open = !upload_modal_open);
+  let upload_error: string = $state("");
+  const toggleUploadModalOpen = () => {
+    upload_modal_open = !upload_modal_open;
+    upload_error = "";
+  };
   async function uploadSchedule() {
-    const response = await fetch(
-      import.meta.env.VITE_KILN_URL + "kiln/schedule",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          name: selected_schedule,
-          schedule: $stored_schedules[selected_schedule],
-        }),
-        headers: { "Content-Type": "application/json" },
-      }
-    );
-    toggleUploadModalOpen();
-    if (!response.ok) {
-      console.log(response);
-    }
+    upload_error = await sendSchedule("POST", {
+      name: selected_schedule,
+      schedule: $stored_schedules[selected_schedule],
+    });
+    if (!upload_error) upload_modal_open = false;
   }
 
   // Step CRUD
@@ -210,6 +205,9 @@
   >
     Are you sure you want to start schedule <code>{selected_schedule}</code> on
     the kiln?
+    {#if upload_error}
+      <Alert color="danger" class="mt-3 mb-0">{upload_error}</Alert>
+    {/if}
     <Row class="mt-4">
       <Col>
         <Button color="danger" on:click={() => toggleUploadModalOpen()}

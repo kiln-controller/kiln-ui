@@ -1,7 +1,9 @@
 <script lang="ts">
   import { stored_logs, current_state } from "../lib/stores";
+  import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
   import {
+      Alert,
       Icon,
       Button,
       Row,
@@ -17,14 +19,14 @@
 
   // Stop current schedule
   let stop_modal_open = $state(false);
-  const toggleStopModalOpen = () => (stop_modal_open = !stop_modal_open);
+  let stop_error: string = $state("");
+  const toggleStopModalOpen = () => {
+    stop_modal_open = !stop_modal_open;
+    stop_error = "";
+  };
   async function stopSchedule() {
-    const response = await fetch(import.meta.env.VITE_KILN_URL + "kiln/schedule", {
-      method: 'DELETE',
-      headers: {'Content-Type': 'application/json'}
-    });
-    toggleStopModalOpen();
-    if (!response.ok) { console.log(response) };
+    stop_error = await sendSchedule("DELETE");
+    if (!stop_error) stop_modal_open = false;
   }
 
   // uplot
@@ -84,6 +86,9 @@ tbody {
     <div class="ps-2">
     <Modal body header="Confirm stop schedule" isOpen={stop_modal_open} toggle={toggleStopModalOpen}>
       Are you sure you want to stop the running <code>{$current_state.schedule.name}</code> schedule on the kiln?
+      {#if stop_error}
+        <Alert color="danger" class="mt-3 mb-0">{stop_error}</Alert>
+      {/if}
       <Row class="mt-4">
       <Col>
         <Button color="danger" on:click={() => toggleStopModalOpen()}>Cancel</Button>
