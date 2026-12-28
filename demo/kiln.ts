@@ -28,6 +28,7 @@ export class Kiln {
   private step = 0
   private runtime = 0
   private remainingHold = -1
+  private finishedAgo = -1
   private startTemperature = 0
   private name = ''
   private steps: Step[] = []
@@ -77,7 +78,8 @@ export class Kiln {
 
   // DELETE /kiln/schedule
   stop(): Reply {
-    this.log('I', `Cancelled schedule ${this.name}, shutdown kiln`)
+    if (this.finishedAgo >= 0) this.log('I', `Wiped the report of schedule ${this.name}`)
+    else this.log('I', `Cancelled schedule ${this.name}, shutdown kiln`)
     this.on = false
     this.reset()
     return { status: 200, body: { status: 'ok' } }
@@ -92,6 +94,7 @@ export class Kiln {
       temperature: this.temperature,
       step_runtimes: this.stepRuntimes,
       remaining_hold: this.remainingHold,
+      finished_ago: this.finishedAgo,
       schedule: { name: this.name, steps: this.steps },
     }
   }
@@ -114,15 +117,19 @@ export class Kiln {
     this.step = 0
     this.runtime = 0
     this.remainingHold = -1
+    this.finishedAgo = -1
   }
 
   // KilnApi::update()
   private control() {
     if (this.steps.length === 0) return
     if (this.step >= this.steps.length) {
-      this.log('I', 'Shutdown kiln')
-      this.on = false
-      this.reset()
+      // the finished run is kept as a report until it is wiped
+      if (this.finishedAgo < 0) {
+        this.log('I', 'Shutdown kiln')
+        this.on = false
+      }
+      this.finishedAgo++
       return
     }
     this.runtime++

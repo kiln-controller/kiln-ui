@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { stored_logs, current_state } from "../lib/stores";
-  import { kilnGraph, type KilnGraph } from "../lib/graph";
+  import { stored_logs, current_state, type KilnState } from "../lib/stores";
+  import { kilnGraph, scheduleGraph, type KilnGraph } from "../lib/graph";
   import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
   import {
@@ -18,7 +18,7 @@
   let upload_modal_open = $state(false);
   const toggleUploadModalOpen = () => (upload_modal_open = !upload_modal_open);
 
-  // Stop current schedule
+  // Stop current schedule, or wipe the report when it is finished
   let stop_modal_open = $state(false);
   let stop_error: string = $state("");
   const toggleStopModalOpen = () => {
@@ -38,6 +38,16 @@
     if (seconds < 60) return `${seconds}s`;
     const minutes = Math.floor(seconds / 60);
     return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  }
+
+  // the kiln keeps a finished schedule until it is wiped
+  const finished = $derived(($current_state.finished_ago ?? -1) >= 0);
+
+  function finishedAt(ago: number): string {
+    return new Date(Date.now() - ago * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  }
+  function plannedRuntime(state: KilnState): number {
+    return Math.round(scheduleGraph(state.schedule.steps, 0, state.start_temperature)[0].at(-1) ?? 0);
   }
 
   // uplot
@@ -117,11 +127,20 @@ tbody {
     {#if Object.keys($current_state).length === 0}
       <span class="h2">Loading the Kiln data...</span><br>
     {:else if $current_state.schedule.name !== ""}
-      <Button id="btn-stop-schedule" class="float-end me-1" color="danger" on:click={() => toggleStopModalOpen()}><Icon name="stop" /></Button>
+      <Button id="btn-stop-schedule" class="float-end me-1" color={finished ? "secondary" : "danger"} on:click={() => finished ? stopSchedule() : toggleStopModalOpen()}><Icon name={finished ? "eraser" : "stop"} /></Button>
       <Tooltip target="btn-stop-schedule" placement="bottom">
-        Stop schedule
+        {finished ? "Wipe report" : "Stop schedule"}
       </Tooltip>
       <span class="h2">{$current_state.schedule.name}</span><br>
+      {#if finished}
+        {#if stop_error}
+          <Alert color="danger" class="mt-3">{stop_error}</Alert>
+        {/if}
+        <Alert color="success" class="mt-3">
+          Finished on {finishedAt($current_state.finished_ago ?? 0)}<br>
+          Took {formatRuntime($current_state.runtime)}, planned {formatRuntime(plannedRuntime($current_state))}
+        </Alert>
+      {/if}
 
       {@const SvelteComponent = uPlot}
       <SvelteComponent {data}/>

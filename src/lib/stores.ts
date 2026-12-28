@@ -42,6 +42,7 @@ export interface KilnState {
   // not sent by older versions of kiln_api
   step_runtimes?: number[];  // real runtime in seconds of each step, up to and including the current one
   remaining_hold?: number;  // in seconds, negative when not holding
+  finished_ago?: number;  // seconds since the end of the schedule, negative when not finished
   schedule: {
     name: string,
     steps: Schedule

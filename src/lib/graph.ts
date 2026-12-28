@@ -19,12 +19,13 @@ export function scheduleGraph(steps: Schedule, start: number, temperature: numbe
 
 // The graph of the running schedule: what really happened until now, then the rest of the plan
 export function kilnGraph(state: KilnState, now: number): KilnGraph {
-  const { step, runtime, start_temperature, temperature, step_runtimes, remaining_hold = -1 } = state;
+  const { step, runtime, start_temperature, temperature, step_runtimes, remaining_hold = -1, finished_ago = -1 } = state;
   const { steps } = state.schedule;
-  const start = now - runtime;
+  const finished = finished_ago >= 0;
+  const start = now - runtime - (finished ? finished_ago : 0);
 
   // older kiln_api or broken thermocouple, show the original plan
-  if (!step_runtimes || temperature === null) {
+  if (!step_runtimes || (temperature === null && !finished)) {
     return addMarker(scheduleGraph(steps, start, start_temperature), now, temperature);
   }
 
@@ -39,6 +40,10 @@ export function kilnGraph(state: KilnState, now: number): KilnGraph {
     x.push(end - hold * 60, end);
     y.push(target, target);
   });
+
+  if (finished || temperature === null) {
+    return [x, y, x.map(() => null)];
+  }
 
   // start of the current hold
   const holding = remaining_hold > 0;
