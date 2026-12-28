@@ -1,6 +1,6 @@
 <script lang="ts">
   import { stored_logs, current_state } from "../lib/stores";
-  import { addMarker } from "../lib/graph";
+  import { kilnGraph, type KilnGraph } from "../lib/graph";
   import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
   import {
@@ -31,22 +31,11 @@
   }
 
   // uplot
-  let data: ReturnType<typeof addMarker> | undefined = $state();
+  let data: KilnGraph | undefined = $state();
 
-  // TODO: almost the same as redraw in Schedules, refactor
   function redraw() {
     if($current_state.schedule?.steps.length) {  // skip when loading or without a schedule
-      let x: Array<number> = [Date.now()/1000 - $current_state.runtime];  // timestamps
-      let y: Array<number> = [$current_state.start_temperature];  // temperature
-      for (let step of $current_state.schedule.steps) {
-        // previous timestamp plus time to reach target in seconds (also don't break when dividing by zero)
-        const ramp_duration_seconds = step[0] === 0 ? 0 : (Math.abs(step[1] - y.at(-1)) / step[0]) * 3600;
-        let ramptime: number = x.at(-1) + ramp_duration_seconds;
-        y.push(step[1], step[1]);
-        // add ramptime plus hold to array
-        x.push(ramptime, ramptime + step[2]*60);
-      }
-      data = addMarker([x, y], Date.now()/1000, $current_state.temperature);
+      data = kilnGraph($current_state, Date.now()/1000);
     }
   }
   // Redraw graph when dependencies change

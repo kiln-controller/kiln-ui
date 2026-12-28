@@ -1,6 +1,7 @@
 <script lang="ts">
   import { push } from "svelte-spa-router";
   import { stored_schedules, type Step } from "../lib/stores";
+  import { scheduleGraph } from "../lib/graph";
   import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
   import { Alert, Input, Table, Button, Icon, Modal, Row, Col, Tooltip } from '@sveltestrap/sveltestrap';
@@ -103,25 +104,13 @@
   }
 
   // uplot
-  let data: [number[], number[]] = $state();
+  let data: ReturnType<typeof scheduleGraph> | undefined = $state();
 
-  // TODO: almost the same as redraw in Status, refactor
   function redraw() {
     if(selected_schedule) {
-      let x: Array<number> = [Date.now()/1000];
-      let y: Array<number> = [0];
-      for (let step of $stored_schedules[selected_schedule]) {
-        // ramp, target, hold
-        if(step[0] || step[1] || step[2]) {
-          // previous timestamp plus time to reach target in seconds (also don't break when dividing by zero)
-          const ramp_duration_seconds = step[0] === 0 ? 0 : (Math.abs(step[1] - y.at(-1)) / step[0]) * 3600;
-          let ramptime: number = x.at(-1) + ramp_duration_seconds;
-          y.push(step[1], step[1]);
-          // add ramptime plus hold to array
-          x.push(ramptime, ramptime + step[2]*60);
-        }
-      }
-      data = [x, y];
+      // steps without any values are still being edited
+      const steps = $stored_schedules[selected_schedule].filter((step) => step[0] || step[1] || step[2]);
+      data = scheduleGraph(steps, Date.now()/1000, 0);
     }
   }
   // Redraw graph when dependencies change
