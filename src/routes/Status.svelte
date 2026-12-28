@@ -33,6 +33,13 @@
   // null without a working thermocouple
   const temperature = $derived($current_state.temperature == null ? "unknown" : Math.round($current_state.temperature));
 
+  function formatRuntime(seconds: number | undefined): string {
+    if (seconds === undefined) return "";  // step has not started yet
+    if (seconds < 60) return `${seconds}s`;
+    const minutes = Math.floor(seconds / 60);
+    return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  }
+
   // uplot
   let data: KilnGraph | undefined = $state();
 
@@ -127,7 +134,10 @@ tbody {
             <th>Step</th>
             <th>Ramp in °C/h</th>
             <th>Target °C</th>
-            <th colspan="2">Hold in minutes</th>
+            <th>Hold in minutes</th>
+            {#if $current_state.step_runtimes}
+              <th>Runtime</th>
+            {/if}
           </tr>
         </thead>
         <tbody>
@@ -137,6 +147,9 @@ tbody {
               {#each schedule as step}
                 <td>{step}</td>
               {/each}
+              {#if $current_state.step_runtimes}
+                <td>{formatRuntime($current_state.step_runtimes[index])}</td>
+              {/if}
             </tr>
           {/each}
         </tbody>
