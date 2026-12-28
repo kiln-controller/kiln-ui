@@ -1,5 +1,6 @@
 <script lang="ts">
   import { stored_logs, current_state } from "../lib/stores";
+  import { addMarker } from "../lib/graph";
   import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
   import {
@@ -30,7 +31,7 @@
   }
 
   // uplot
-  let data: [number[], number[]] = $state();
+  let data: ReturnType<typeof addMarker> | undefined = $state();
 
   // TODO: almost the same as redraw in Schedules, refactor
   function redraw() {
@@ -45,7 +46,7 @@
         // add ramptime plus hold to array
         x.push(ramptime, ramptime + step[2]*60);
       }
-      data = [x, y];
+      data = addMarker([x, y], Date.now()/1000, $current_state.temperature);
     }
   }
   // Redraw graph when dependencies change

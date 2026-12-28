@@ -14,6 +14,8 @@
   let targ: HTMLElement = $state();
   let plot: uPlot = $state();
 
+  const temperature = (_: uPlot, value: number | null) => value == null ? "--" : Math.round(value);
+
 	run(() => {
 		if (targ) {
       targ.innerHTML = "";  // force the graph to be redrawn and not append and keep the old one
@@ -22,7 +24,14 @@
         height: 400,
         series: [
             {label: "Hours", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}"},
-            {label: "°C", stroke: window.getComputedStyle(targ).getPropertyValue("--bs-primary")}
+            {label: "Schedule °C", stroke: window.getComputedStyle(targ).getPropertyValue("--bs-primary"), value: temperature},
+            // only the status page has the current temperature of the kiln
+            ...(data && data.length > 2 ? [{
+              label: "Kiln °C",
+              stroke: window.getComputedStyle(targ).getPropertyValue("--bs-danger"),
+              points: {show: true, size: 12, fill: window.getComputedStyle(targ).getPropertyValue("--bs-danger")},
+              value: temperature,
+            }] : []),
         ],
         // 24h time format: https://github.com/leeoniya/uPlot/issues/83#issuecomment-570392055
         axes: [
