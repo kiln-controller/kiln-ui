@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { push } from "svelte-spa-router";
   import { stored_schedules, type Step } from "../lib/stores";
   import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
@@ -85,7 +86,10 @@
       name: selected_schedule,
       schedule: $stored_schedules[selected_schedule],
     });
-    if (!upload_error) upload_modal_open = false;
+    if (!upload_error) {
+      upload_modal_open = false;
+      push("/status");
+    }
   }
 
   // Step CRUD
