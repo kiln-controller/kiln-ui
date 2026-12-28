@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { stored_schedules } from "../lib/stores";
+  import { stored_schedules, type Step } from "../lib/stores";
   import { sendSchedule } from "../lib/kiln";
 	import uPlot from "../lib/uPlot.svelte";
   import { Alert, Input, Table, Button, Icon, Modal, Row, Col, Tooltip } from '@sveltestrap/sveltestrap';
@@ -43,9 +43,14 @@
     toggleScheduleNameModalOpen("");
   }
 
+  // The kiln refuses steps without a ramp, so start with values it accepts
+  function newStep(previous?: Step): Step {
+    return [100, previous?.[1] || 100, 0];
+  }
+
   // Schedule CRUD
   function addSchedule(schedule: string) {
-    $stored_schedules[schedule] = [[0, 0, 0]];
+    $stored_schedules[schedule] = [newStep()];
     selected_schedule = schedule;
     new_schedule_name = "";
   }
@@ -85,7 +90,7 @@
 
   // Step CRUD
   function addStep() {
-    $stored_schedules[selected_schedule].push([0, 0, 0]);
+    $stored_schedules[selected_schedule].push(newStep($stored_schedules[selected_schedule].at(-1)));
     $stored_schedules = $stored_schedules;
   }
   function deleteStep(index: number) {
