@@ -34,7 +34,7 @@
 
   // TODO: almost the same as redraw in Schedules, refactor
   function redraw() {
-    if($current_state.runtime) {  // skip when undefined
+    if($current_state.schedule?.steps.length) {  // skip when loading or without a schedule
       let x: Array<number> = [Date.now()/1000 - $current_state.runtime];  // timestamps
       let y: Array<number> = [$current_state.start_temperature];  // temperature
       for (let step of $current_state.schedule.steps) {
