@@ -63,14 +63,22 @@ if ((localStorage.getItem('schedules') ?? '{}') === '{}') {
   localStorage.setItem('schedules', JSON.stringify(EXAMPLE_SCHEDULES))
 }
 
-// Browsers slow down timers in background tabs, so follow the clock
-let last = Date.now()
+// The UI places the graph at now minus the runtime, so its clock has to run as fast as the kiln
+const realNow = Date.now.bind(Date)
+let simulatedNow = realNow()
+Date.now = () => simulatedNow
+
+// Browsers slow down timers in background tabs, so follow the real clock
+let last = realNow()
 let pending = 0
 setInterval(() => {
-  const now = Date.now()
+  const now = realNow()
   // at most a day at once, for a computer that was asleep
   pending = Math.min(pending + ((now - last) / 1000) * speed, 24 * 3600)
   last = now
-  for (; pending >= 1; pending--) kiln.tick()
+  for (; pending >= 1; pending--) {
+    kiln.tick()
+    simulatedNow += 1000
+  }
   sendState()
 }, 1000)
