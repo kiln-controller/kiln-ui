@@ -7,6 +7,13 @@ See the above repository for the getting started with this.
 
 ## Demo
 
-[https://kiln-controller.s3.eu-central-1.amazonaws.com/index.html](https://kiln-controller.s3.eu-central-1.amazonaws.com/index.html)
+[https://kiln-controller.s3.eu-central-1.amazonaws.com/demo/index.html](https://kiln-controller.s3.eu-central-1.amazonaws.com/demo/index.html)
 
-The status page will not work in the demo since there is no kiln connected. I might make a more functional demo at some point.
+The demo has a simulated kiln that runs in the browser, 120 times faster than a real one. Add
+`?speed=10` before the `#` to change that.
+
+To test the UI locally without a kiln:
+
+```shell
+npm run dev:demo
+```

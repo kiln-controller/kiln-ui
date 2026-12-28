@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "dev:demo": "vite --config demo/vite.config.ts",
+    "build": "vite build && npm run build:demo",
+    "build:demo": "vite build --config demo/vite.config.ts",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },

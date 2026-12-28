@@ -62,7 +62,7 @@
 <main style="height: 100vh">
   <Styles theme='auto' />
   <Navbar class="mb-4" color="primary-subtle" expand="md">
-    <NavbarBrand href="/">Kiln Controller</NavbarBrand>
+    <NavbarBrand href="#/">Kiln Controller</NavbarBrand>
     <NavbarToggler on:click={() => (isOpen = !isOpen)} />
     <Collapse {isOpen} navbar expand="md" on:update={handleUpdate}>
       <Nav class="ms-auto" navbar>
