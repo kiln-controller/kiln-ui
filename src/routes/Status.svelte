@@ -30,6 +30,9 @@
     if (!stop_error) stop_modal_open = false;
   }
 
+  // null without a working thermocouple
+  const temperature = $derived($current_state.temperature == null ? "unknown" : Math.round($current_state.temperature));
+
   // uplot
   let data: KilnGraph | undefined = $state();
 
@@ -116,7 +119,7 @@ tbody {
       {@const SvelteComponent = uPlot}
       <SvelteComponent {data}/>
 
-      Current temperature: {Math.round($current_state.temperature)}<br>
+      Current temperature: {temperature}<br>
 
       <Table class="mt-4">
         <thead>
@@ -144,7 +147,7 @@ tbody {
         Upload firmware
       </Tooltip>
       <span class="h2">No schedule running</span><br>
-      Current temperature: {Math.round($current_state.temperature)}<br>
+      Current temperature: {temperature}<br>
     {/if}
   </div>
   </Col>

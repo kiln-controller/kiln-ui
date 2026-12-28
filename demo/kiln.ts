@@ -31,6 +31,7 @@ export class Kiln {
   private startTemperature = 0
   private name = ''
   private steps: Step[] = []
+  private stepRuntimes: number[] = []
   private log: (level: LogLevel, message: string) => void
 
   constructor(log: (level: LogLevel, message: string) => void = () => {}) {
@@ -89,6 +90,8 @@ export class Kiln {
       runtime: this.runtime,
       start_temperature: this.startTemperature,
       temperature: this.temperature,
+      step_runtimes: this.stepRuntimes,
+      remaining_hold: this.remainingHold,
       schedule: { name: this.name, steps: this.steps },
     }
   }
@@ -107,6 +110,7 @@ export class Kiln {
   private reset() {
     this.name = ''
     this.steps = []
+    this.stepRuntimes = []
     this.step = 0
     this.runtime = 0
     this.remainingHold = -1
@@ -122,6 +126,7 @@ export class Kiln {
       return
     }
     this.runtime++
+    this.stepRuntimes[this.step] = (this.stepRuntimes[this.step] ?? 0) + 1
 
     const [ramp, target, hold] = this.steps[this.step]
     const heating = this.step === 0 || target >= this.steps[this.step - 1][1]

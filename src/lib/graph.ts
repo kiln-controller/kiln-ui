@@ -17,10 +17,63 @@ export function scheduleGraph(steps: Schedule, start: number, temperature: numbe
   return [x, y];
 }
 
-// The graph of the running schedule, with a marker where the kiln is
+// The graph of the running schedule: what really happened until now, then the rest of the plan
 export function kilnGraph(state: KilnState, now: number): KilnGraph {
-  const plan = scheduleGraph(state.schedule.steps, now - state.runtime, state.start_temperature);
-  return addMarker(plan, now, state.temperature);
+  const { step, runtime, start_temperature, temperature, step_runtimes, remaining_hold = -1 } = state;
+  const { steps } = state.schedule;
+  const start = now - runtime;
+
+  // older kiln_api or broken thermocouple, show the original plan
+  if (!step_runtimes || temperature === null) {
+    return addMarker(scheduleGraph(steps, start, start_temperature), now, temperature);
+  }
+
+  const x = [start];
+  const y = [start_temperature];
+
+  // finished steps, the hold is at the end of the runtime
+  let end = start;
+  step_runtimes.slice(0, step).forEach((step_runtime, i) => {
+    const [, target, hold] = steps[i];
+    end += step_runtime;
+    x.push(end - hold * 60, end);
+    y.push(target, target);
+  });
+
+  // start of the current hold
+  const holding = remaining_hold > 0;
+  if (step < steps.length && holding) {
+    const [, target, hold] = steps[step];
+    x.push(now - (hold * 60 - remaining_hold));
+    y.push(target);
+  }
+
+  // now
+  const marker = x.length;
+  x.push(now);
+  y.push(temperature);
+
+  // rest of the current step
+  if (step < steps.length) {
+    const [ramp, target, hold] = steps[step];
+    if (holding) {
+      x.push(now + remaining_hold);
+      y.push(target);
+    } else {
+      const heating = step === 0 || target >= steps[step - 1][1];
+      // 0 when the kiln is already past the target
+      const distance = Math.max(0, heating ? target - temperature : temperature - target);
+      const reached = now + (distance / ramp) * 3600;
+      x.push(reached, reached + hold * 60);
+      y.push(target, target);
+    }
+    // next steps, without their first point which is already there
+    const [rest_x, rest_y] = scheduleGraph(steps.slice(step + 1), x[x.length - 1], target);
+    x.push(...rest_x.slice(1));
+    y.push(...rest_y.slice(1));
+  }
+
+  return [x, y, x.map((_, i) => (i === marker ? temperature : null))];
 }
 
 // Adds a series with a single point to the graph: where the kiln is now

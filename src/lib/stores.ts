@@ -38,7 +38,10 @@ export interface KilnState {
   step: number;
   runtime: number;
   start_temperature: number;
-  temperature: number;
+  temperature: number | null;  // null without a working thermocouple
+  // not sent by older versions of kiln_api
+  step_runtimes?: number[];  // real runtime in seconds of each step, up to and including the current one
+  remaining_hold?: number;  // in seconds, negative when not holding
   schedule: {
     name: string,
     steps: Schedule
