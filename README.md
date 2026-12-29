@@ -1,4 +1,4 @@
-# 🔥 kiln-ui
+# <picture><source media="(prefers-color-scheme: dark)" srcset=".github/kiln-logo-dark.svg"><img src=".github/kiln-logo.svg" alt="" height="40" align="center"></picture> kiln-ui
 
 UI for the ESPHome based Kiln controller:
 https://github.com/kiln-controller/esphome-kiln-api
