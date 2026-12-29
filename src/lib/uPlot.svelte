@@ -59,6 +59,8 @@
         width: targ.offsetWidth,
         height: 400,
         cursor: {drag: {x: false, y: false}},  // no zoom
+        // only hide the table, with show: false the tooltip gets no values
+        legend: {mount: (_, table) => table.classList.add("d-none")},
         hooks: {setLegend: [updateTooltip]},
         series: [
             {label: "Hours", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}"},
