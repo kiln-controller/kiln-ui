@@ -12,13 +12,13 @@
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
-    "@tsconfig/svelte": "^5.0.8",
-    "svelte": "^5.53.6",
-    "svelte-check": "^4.4.4",
-    "tslib": "^2.6.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.0"
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "tslib": "^2.9.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@sveltestrap/sveltestrap": "^7.1.0",
