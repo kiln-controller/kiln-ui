@@ -3,6 +3,7 @@
   import {link} from 'svelte-spa-router';
   import active from 'svelte-spa-router/active'
   import routes from './routes';
+  import Logo from "./lib/Logo.svelte";
   import { stored_logs, current_state, type RecordConfig} from "./lib/stores";
 
   import {
@@ -62,7 +63,7 @@
 <main style="height: 100vh">
   <Styles theme='auto' />
   <Navbar class="mb-4" color="primary-subtle" expand="md">
-    <NavbarBrand href="#/">Kiln Controller</NavbarBrand>
+    <NavbarBrand href="#/" class="d-flex align-items-center gap-2"><Logo />Kiln Controller</NavbarBrand>
     <NavbarToggler on:click={() => (isOpen = !isOpen)} />
     <Collapse {isOpen} navbar expand="md" on:update={handleUpdate}>
       <Nav class="ms-auto" navbar>
