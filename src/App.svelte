@@ -18,11 +18,8 @@
     NavLink
   } from '@sveltestrap/sveltestrap';
 
-  // TODO: update to false, should toggle but doesnt work?
-  let isOpen: boolean = $state(true);
-  function handleUpdate(event) {
-    isOpen = event.detail.isOpen;
-  }
+  // only used on small screens, Collapse always opens the menu on larger ones
+  let isOpen: boolean = $state(false);
 
   // start gathering logs
   // stock esphome
@@ -65,7 +62,7 @@
   <Navbar class="mb-4" color="primary-subtle" expand="md">
     <NavbarBrand href="#/" class="d-flex align-items-center gap-2"><Logo />Kiln Controller</NavbarBrand>
     <NavbarToggler on:click={() => (isOpen = !isOpen)} />
-    <Collapse {isOpen} navbar expand="md" on:update={handleUpdate}>
+    <Collapse bind:isOpen navbar expand="md">
       <Nav class="ms-auto" navbar>
         <NavItem>
           <!-- use plain href to utilize use:active from spa-router -->
